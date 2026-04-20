@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<title>Drošības tests</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    color: white;
+}
+
+.container {
+    background: rgba(0,0,0,0.3);
+    padding: 25px;
+    border-radius: 15px;
+    width: 420px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+}
+
+#progress {
+    background: #ccc;
+    height: 10px;
+    border-radius: 5px;
+    margin-bottom: 15px;
+}
+
+#bar {
+    height: 10px;
+    width: 0%;
+    background: #00ffcc;
+    border-radius: 5px;
+}
+
+button {
+    width: 100%;
+    margin: 8px 0;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: scale(1.05);
+}
+
+.correct { background: #4CAF50; color:white; }
+.wrong { background: #f44336; color:white; }
+
+.share-btn {
+    background: #ffffff;
+    color: #333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>🔐 Drošības tests</h2>
+
+    <div id="progress"><div id="bar"></div></div>
+
+    <h3 id="question"></h3>
+    <div id="answers"></div>
+
+</div>
+
+<script>
+const quiz = [
+{q:"Kas ir droša parole?",a:["123456","Xy!92#Lm","parole"],c:1},
+{q:"Vai drīkst dalīties ar paroli?",a:["Jā","Nē","Dažreiz"],c:1},
+{q:"Kas ir phishing?",a:["Krāpšana","Spēle","Fails"],c:0},
+{q:"Kas ir 2FA?",a:["Divu faktoru autentifikācija","Programma","Spēle"],c:0},
+{q:"Ko darīt ar aizdomīgu e-pastu?",a:["Atvērt","Dzēst","Nosūtīt citiem"],c:1},
+{q:"Drošs WiFi ir?",a:["Publisks","Bez paroles","Aizsargāts"],c:2},
+{q:"Antivīruss dara ko?",a:["Aizsargā","Spēlē","Zīmē"],c:0},
+{q:"Programmu atjauninājumi?",a:["Nav svarīgi","Drošībai","Tikai dizains"],c:1},
+{q:"Kas ir dati?",a:["Informācija","Spēle","Fails"],c:0},
+{q:"Ko nedrīkst publicēt?",a:["Personas datus","Foto","Ziņas"],c:0},
+{q:"Kas ir hakeris?",a:["Programmētājs","Drošības pārkāpējs","Skolotājs"],c:1},
+{q:"Drošs saits sākas ar?",a:["http","https","www"],c:1},
+{q:"Ko darīt ar nezināmu linku?",a:["Klikšķināt","Ignorēt","Dalīties"],c:1},
+{q:"Kas ir parole menedžeris?",a:["Spēle","Rīks paroļu glabāšanai","Fails"],c:1},
+{q:"Kāpēc backup?",a:["Drošībai","Nav vajadzīgs","Dizainam"],c:0},
+{q:"Kas ir malware?",a:["Vīruss","Foto","Fails"],c:0},
+{q:"Publisks dators?",a:["Drošs","Riski","Nav nozīmes"],c:1},
+{q:"Ko darīt ja parole noplūst?",a:["Ignorēt","Mainīt","Dalīties"],c:1},
+{q:"Kas ir ugunsmūris?",a:["Aizsardzība","Spēle","Fails"],c:0},
+{q:"Kāpēc neizmantot vienu paroli visur?",a:["Drošība","Vieglāk","Nav svarīgi"],c:0}
+];
+
+let current=0, score=0;
+
+function loadQ(){
+    const q=quiz[current];
+    document.getElementById("question").innerText=q.q;
+    const ans=document.getElementById("answers");
+    ans.innerHTML="";
+
+    document.getElementById("bar").style.width=(current/quiz.length*100)+"%";
+
+    q.a.forEach((text,i)=>{
+        const b=document.createElement("button");
+        b.innerText=text;
+
+        b.onclick=()=>{
+            if(i===q.c){b.classList.add("correct");score++;}
+            else{b.classList.add("wrong");}
+
+            setTimeout(()=>{
+                current++;
+                current<quiz.length?loadQ():result();
+            },600);
+        };
+
+        ans.appendChild(b);
+    });
+}
+
+function result(){
+    const percent=Math.round(score/quiz.length*100);
+
+    document.querySelector(".container").innerHTML=`
+        <h2>🎉 Pabeigts!</h2>
+        <p>${score}/${quiz.length} (${percent}%)</p>
+
+        <button onclick="location.reload()">🔄 Mēģināt vēlreiz</button>
+        <button class="share-btn" onclick="share()">🔗 Dalīties</button>
+    `;
+}
+
+function share(){
+    const url=window.location.href;
+
+    navigator.clipboard.writeText(url);
+    alert("Links nokopēts! Nosūti draugiem 👍");
+}
+
+loadQ();
+</script>
+
+</body>
+</html>
